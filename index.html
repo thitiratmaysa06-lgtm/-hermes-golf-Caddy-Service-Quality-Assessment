@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hermes Golf Club - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-image: url('img/พื้นหลังโลโก้.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.55);
+            border-radius: 40px;
+            padding: 50px 60px;
+            width: 580px;
+            max-width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 18px;
+            color: #222222;
+            margin-bottom: 8px;
+            padding-left: 10px;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 16px 50px 16px 25px;
+            font-size: 18px;
+            border: 2px solid #8e8e8e;
+            border-radius: 30px;
+            background: #ffffff;
+            outline: none;
+            color: #333333;
+            transition: border-color 0.3s;
+        }
+
+        .input-control:focus {
+            border-color: #0d6efd;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #555555;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .action-links {
+            text-align: right;
+            margin-top: -10px;
+            margin-bottom: 35px;
+            padding-right: 15px;
+            width: 100%;
+        }
+
+        .forgot-link {
+            color: #0a58ca;
+            text-decoration: underline;
+            font-size: 16px;
+            white-space: nowrap; 
+            font-weight: 500;
+        }
+
+        .forgot-link:hover {
+            color: #003580;
+        }
+
+        .btn-submit-container {
+            text-align: center;
+        }
+
+        .btn-submit {
+            background: linear-gradient(to right, #4dd0e1, #0d6efd);
+            color: white;
+            border: none;
+            padding: 14px 70px;
+            font-size: 22px;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(13, 110, 253, 0.3);
+            transition: opacity 0.2s, transform 0.1s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-submit:hover {
+            opacity: 0.95;
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+        
+        .loading-text {
+            color: #0d6efd;
+            font-weight: bold;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+
+        <div class="login-card">
+            <form id="login-form" onsubmit="handleLogin(event)">
+                
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="username" class="input-control" required>
+                        <i class="fa-solid fa-user-circle input-icon"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" class="input-control" required>
+                        <i class="fa-solid fa-eye input-icon" id="toggle-password" onclick="togglePasswordVisibility()"></i>
+                    </div>
+                </div>
+
+                <div class="action-links">
+                    <a href="forgot.html" class="forgot-link">Change Password</a>
+                </div>
+
+                <div class="btn-submit-container">
+                    <button type="submit" id="submit-btn" class="btn-submit">Submit</button>
+                    <div id="loading-msg" class="loading-text">กำลังตรวจสอบข้อมูล...</div>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggle-password');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault(); 
+
+            const usernameInput = document.getElementById('username').value.trim();
+            const passwordInput = document.getElementById('password').value.trim();
+            const submitBtn = document.getElementById('submit-btn');
+            const loadingMsg = document.getElementById('loading-msg');
+
+            submitBtn.style.opacity = "0.6";
+            submitBtn.disabled = true;
+            loadingMsg.style.display = "block";
+
+            const sheetId = '1k28gfTujC6VlzwpiL4AEM1L9rCxyjyhGOXcPv6z8xxA';
+            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv`;
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error('ไม่สามารถเชื่อมต่อกับ Google Sheets ได้');
+                }
+                const data = await response.text();
+                
+                const rows = data.split('\n');
+                let loginSuccess = false;
+
+                for (let i = 0; i < rows.length; i++) {
+                    const columns = rows[i].split(',');
+                    if (columns.length >= 3) {
+                        // columns[1] ดึงค่าคอลัมน์ B (Username)
+                        // columns[2] ดึงค่าคอลัมน์ C (Password)
+                        const sheetUser = columns[1].replace(/["'\r]/g, "").trim();
+                        const sheetPass = columns[2].replace(/["'\r]/g, "").trim();
+
+                        if (sheetUser === usernameInput && sheetPass === passwordInput) {
+                            loginSuccess = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (loginSuccess) {
+                    alert('🔑 เข้าสู่ระบบสำเร็จ!');
+                    window.location.href = 'summary.html'; 
+                } else {
+                    alert('❌ Username หรือ Password ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง');
+                    submitBtn.style.opacity = "1";
+                    submitBtn.disabled = false;
+                    loadingMsg.style.display = "none";
+                }
+
+            } catch (error) {
+                console.error(error);
+                alert('เกิดข้อผิดพลาด: โปรดตรวจสอบว่า Google Sheets ของคุณได้ตั้งค่า "แชร์ให้ทุกคนที่มีลิงก์มีสิทธิ์อ่าน" แล้วหรือไม่');
+                submitBtn.style.opacity = "1";
+                submitBtn.disabled = false;
+                loadingMsg.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>

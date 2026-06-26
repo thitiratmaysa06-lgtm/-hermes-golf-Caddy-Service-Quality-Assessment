@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hermes Golf Club - สรุปประเมินแคดดี้</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        /* --- Navbar Styles --- */
+        .navbar {
+            background-color: #0056b3;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 35px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 400;
+            transition: opacity 0.2s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            opacity: 0.8;
+            border-bottom: 2px solid white;
+            padding-bottom: 4px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            background-color: #ddd;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #555;
+            font-size: 20px;
+        }
+
+        /* --- Main Content Container --- */
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* --- Search Bar Section --- */
+        .search-card {
+            background: white;
+            border-radius: 50px;
+            padding: 15px 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-size: 14px;
+            color: #505050;
+            font-weight: 500;
+            padding-left: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 20px;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: #0056b3;
+        }
+
+        .search-btn {
+            background-color: #17a2b8;
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 22px;
+            transition: background-color 0.2s;
+            text-transform: uppercase;
+        }
+
+        .search-btn:hover {
+            background-color: #138496;
+        }
+
+        /* --- Table Section --- */
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+        th {
+            background-color: #ffffff;
+            color: #000000;
+            font-weight: 600;
+            font-size: 16px;
+            padding: 18px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td {
+            padding: 16px;
+            font-size: 15px;
+            border-bottom: 1px solid #dee2e6;
+            color: #333;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        /* --- Pagination Section --- */
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 5px;
+            margin-top: 15px;
+        }
+
+        .page-item {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #dee2e6;
+            background: white;
+            color: #0056b3;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .page-item.active {
+            background-color: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        .page-item:hover:not(.active) {
+            background-color: #e9ecef;
+        }
+
+        .page-item.disabled {
+            color: #6c757d;
+            pointer-events: none;
+            background-color: #fff;
+            border-color: #dee2e6;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="#" class="logo">HERMES GOLF CLUB</a>
+        <ul class="nav-links">
+            <li><a href="#" class="active">สรุปประเมินแคดดี้</a></li>
+            <li><a href="#">สรุปประเมินสนาม</a></li>
+            <li><a href="#">ข้อมูลแคดดี้</a></li>
+        </ul>
+        <div class="user-profile">
+            <span id="username-display">ชื่อผู้ใช้งาน</span>
+            <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="search-card">
+            <div class="input-group">
+                <label for="search-star">Star</label>
+                <input type="text" id="search-star" placeholder="พิมพ์ค้นหา ช่องStar">
+            </div>
+            <div class="input-group">
+                <label for="search-caddie">Caddie No.</label>
+                <input type="text" id="search-caddie" placeholder="พิมพ์ค้นหา ช่อง caddie No.">
+            </div>
+            <div class="input-group">
+                <label for="search-date">Date Or Time</label>
+                <input type="text" id="search-date" placeholder="พิมพ์ค้นหา ช่อง Date & Time">
+            </div>
+            <button class="search-btn" onclick="filterData()">Search</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">Star</th>
+                        <th style="width: 20%;">caddie No.</th>
+                        <th style="width: 30%;">Full Name</th>
+                        <th style="width: 30%;">Date & Time</th>
+                    </tr>
+                </thead>
+                <tbody id="data-table-body">
+                    <tr>
+                        <td>10 Star</td>
+                        <td>001</td>
+                        <td>ฐิติตรัตน์ สุรมณี</td>
+                        <td>27/06/2569 10:09</td>
+                    </tr>
+                    <tr>
+                        <td>10 Star</td>
+                        <td>111</td>
+                        <td>ชื่นจิต เย็นสบาย</td>
+                        <td>27/06/2569 10:10</td>
+                    </tr>
+                    <tr>
+                        <td>9 Star</td>
+                        <td>121</td>
+                        <td>สวย ใจดี</td>
+                        <td>27/06/2569 11:10</td>
+                    </tr>
+                    <tr>
+                        <td>9 Star</td>
+                        <td>001</td>
+                        <td>ฐิติตรัตน์ สุรมณี</td>
+                        <td>27/06/2569 09:01</td>
+                    </tr>
+                    <tr>
+                        <td>1 Star</td>
+                        <td>121</td>
+                        <td>สวย ใจดี</td>
+                        <td>27/06/2569 09:01</td>
+                    </tr>
+                    <tr>
+                        <td>1 Star</td>
+                        <td>003</td>
+                        <td>อย่ายุ่ง กับฉัน</td>
+                        <td>27/06/2569 09:31</td>
+                    </tr>
+                    <tr>
+                        <td>1 Star</td>
+                        <td>003</td>
+                        <td>อย่ายุ่ง กับฉัน</td>
+                        <td>27/06/2569 12:01</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <a href="#" class="page-item disabled"><i class="fa-solid fa-chevron-left"></i></a>
+            <a href="#" class="page-item active">1</a>
+            <a href="#" class="page-item">2</a>
+            <a href="#" class="page-item">3</a>
+            <a href="#" class="page-item">4</a>
+            <a href="#" class="page-item">5</a>
+            <span style="margin: 0 5px; color: #6c757d;">...</span>
+            <a href="#" class="page-item">11</a>
+            <a href="#" class="page-item"><i class="fa-solid fa-chevron-right"></i></a>
+        </div>
+    </div>
+
+    <script>
+        // โค้ดส่วนดึงข้อมูลเมื่อโหลดหน้าจอ
+        document.addEventListener("DOMContentLoaded", function() {
+            // ดึงชื่อผู้ใช้จาก localStorage (กรณีส่งมาจากหน้า Login)
+            const username = localStorage.getItem("username");
+            if(username) {
+                document.getElementById("username-display").innerText = username;
+            }
+
+            // เรียกฟังก์ชันดึงข้อมูลจากหน้า about.html
+            fetchCaddieData();
+        });
+
+        // ฟังก์ชันดึงข้อมูลแบบ異步 (Async/Fetch) จาก 127.0.0.1:5501/about.html
+        async function fetchCaddieData() {
+            const url = 'http://127.0.0.1:5501/about.html'; 
+            
+            try {
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error('Network response was not ok ' + response.statusText);
+                }
+                
+                // หมายเหตุ: หากหน้า about.html ส่งกลับมาเป็น JSON ให้ใช้ response.json()
+                // แต่ถ้าเป็นไฟล์ HTML หน้าเพจธรรมดา ต้องใช้เป็น Text และประมวลผลต่อตามโครงสร้าง
+                const data = await response.json(); 
+                
+                // นำข้อมูลไปอัปเดตในตาราง
+                updateTable(data);
+                
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาดในการดึงข้อมูลจากหน้าประเมิน:', error);
+                // หากดึงข้อมูลล้มเหลว จะยังคงแสดงข้อมูลจำลองในตารางตามที่ใส่ไว้ใน HTML ด้านบน
+            }
+        }
+
+        // ฟังก์ชันสำหรับอัปเดตข้อมูลลงในตาราง HTML
+        function updateTable(items) {
+            const tableBody = document.getElementById("data-table-body");
+            tableBody.innerHTML = ""; // ล้างข้อมูลเก่าออกก่อน
+
+            items.forEach(item => {
+                const row = `
+                    <tr>
+                        <td>${item.star} Star</td>
+                        <td>${item.caddieNo}</td>
+                        <td>${item.fullName}</td>
+                        <td>${item.dateTime}</td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        // ฟังก์ชันระบบ Search กรองข้อมูลพื้นฐานบนหน้าจอ
+        function filterData() {
+            const starFilter = document.getElementById("search-star").value.toLowerCase();
+            const caddieFilter = document.getElementById("search-caddie").value.toLowerCase();
+            const dateFilter = document.getElementById("search-date").value.toLowerCase();
+            
+            const rows = document.querySelectorAll("#data-table-body tr");
+
+            rows.forEach(row => {
+                const starText = row.cells[0].textContent.toLowerCase();
+                const caddieText = row.cells[1].textContent.toLowerCase();
+                const dateText = row.cells[3].textContent.toLowerCase();
+
+                if (starText.includes(starFilter) && 
+                    caddieText.includes(caddieFilter) && 
+                    dateText.includes(dateFilter)) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        }
+    </script>
+</body>
+</html>

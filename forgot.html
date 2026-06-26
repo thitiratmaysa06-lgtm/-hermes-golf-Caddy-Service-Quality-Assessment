@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forgot Password - Hermes Golf Club</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: url('img/Username.jpg') center center no-repeat;
+            background-size: cover;
+        }
+
+        .forgot-container {
+            background: rgba(255, 255, 255, 0.85);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px 35px;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .icon-lock {
+            font-size: 3.5rem;
+            color: #143622;
+            margin-bottom: 15px;
+            line-height: 1;
+        }
+
+        .forgot-title {
+            color: #143622;
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .forgot-desc {
+            color: #555555;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            color: #333333;
+            font-weight: 500;
+            margin-bottom: 6px;
+            padding-left: 5px;
+        }
+
+        .input-group input {
+            width: 100%;
+            height: 52px;
+            border: 2px solid #b8c4ce;
+            border-radius: 30px;
+            padding: 0 25px 0 50px;
+            font-size: 1.05rem;
+            color: #333;
+            outline: none;
+            background-color: #ffffff;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus { border-color: #1d4ed8; }
+        .input-group input:disabled { background-color: #e2e8f0; color: #64748b; cursor: not-allowed; }
+
+        .input-icon {
+            position: absolute;
+            left: 20px;
+            top: 41px;
+            font-size: 1.1rem;
+            color: #64748b;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .username-display {
+            background-color: #d1fae5;
+            color: #065f46;
+            padding: 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 1.1rem;
+        }
+
+        /* กล่อง Captcha สุ่มรหัสป้องกันบอท */
+        .captcha-box {
+            display: inline-block;
+            background: linear-gradient(45deg, #e2e8f0, #cbd5e1);
+            color: #1e293b;
+            font-size: 1.4rem;
+            font-weight: bold;
+            letter-spacing: 6px;
+            padding: 10px 20px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            user-select: none;
+            font-style: italic;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            border: 1px dashed #94a3b8;
+        }
+
+        .submit-btn {
+            width: 100%;
+            max-width: 180px;
+            height: 46px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(to right, #38bdf8, #1d4ed8);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
+            transition: opacity 0.2s, transform 0.1s;
+            margin-bottom: 20px;
+        }
+
+        .submit-btn:hover { opacity: 0.9; }
+        .submit-btn:active { transform: scale(0.97); }
+        .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .back-to-login {
+            border-top: 1px solid #cbd5e1;
+            padding-top: 15px;
+        }
+
+        .back-to-login a {
+            color: #143622;
+            font-size: 0.95rem;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .back-to-login a:hover { color: #1d4ed8; text-decoration: underline; }
+
+        .hidden-section { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="forgot-container">
+        <div class="icon-lock">🔒</div>
+        
+        <h1 class="forgot-title">Forgot Password</h1>
+        <p class="forgot-desc" id="step-desc">
+            กรุณากรอกอีเมลที่ลงทะเบียนไว้ในระบบ เพื่อดำเนินการตรวจสอบบัญชี
+        </p>
+
+        <div id="usernameBox" class="username-display"></div>
+
+        <form id="forgotForm">
+            <div class="input-group" id="emailGroup">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" required placeholder="example@hermesgolf.com">
+                <span class="input-icon">✉️</span>
+            </div>
+
+            <div id="captchaWrapper" class="hidden-section">
+                <label style="font-size: 0.9rem; color: #333; font-weight: 500; display:block; text-align:left; margin-bottom:6px; padding-left:5px;">Anti-Bot Captcha (ระบบป้องกันบอท)</label>
+                <div class="captcha-box" id="captchaDisplay"></div>
+                <div class="input-group">
+                    <input type="text" id="captchaInput" placeholder="กรอกรหัสป้องกันบอทตามที่เห็นด้านบน">
+                    <span class="input-icon">🤖</span>
+                </div>
+            </div>
+
+            <div class="input-group hidden-section" id="newPassGroup">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" placeholder="กำหนดรหัสผ่านใหม่ของคุณ">
+                <span class="input-icon">🔒</span>
+            </div>
+
+            <button type="button" id="actionBtn" class="submit-btn" onclick="processStep()">Verify Email</button>
+        </form>
+
+        <div class="back-to-login">
+            <a href="login.html">← Back to Login</a>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ นำ URL เว็บแอปที่ได้จากการ Deploy Apps Script มาวางแทนที่ลิงก์จำลองด้านล่างนี้ครับ
+        const webAppUrl = 'https://script.google.com/macros/s/AKfycbzCnYMoo-seNbT_TJHNYdzBhnZyAWWA--KHsbpee6dyrIYfLHDlHtEgM3VrRYaf1KIKdQ/exec'; 
+
+        let currentStep = 1; 
+        let targetRowIndex = -1;
+        let generatedCaptcha = '';
+
+        // ฟังก์ชันสุ่มรหัสกันบอทตามเงื่อนไข: เลข 2 ตัว และ อักษรอังกฤษ 3 ตัว
+        function generateAntiBotCode() {
+            const numbers = '0123456789';
+            const alphabets = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz'; // ตัดตัวอักษรที่ชวนสับสนออก เช่น O, l
+            
+            let numPart = '';
+            for (let i = 0; i < 2; i++) {
+                numPart += numbers.charAt(Math.floor(Math.random() * numbers.length));
+            }
+            
+            let alphaPart = '';
+            for (let i = 0; i < 3; i++) {
+                alphaPart += alphabets.charAt(Math.floor(Math.random() * alphabets.length));
+            }
+            
+            // นำมารวมกันและสลับสับเปลี่ยนตำแหน่งอักษรและตัวเลขอย่างสมบูรณ์
+            let mixed = (numPart + alphaPart).split('');
+            for (let i = mixed.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [mixed[i], mixed[j]] = [mixed[j], mixed[i]];
+            }
+            
+            return mixed.join('');
+        }
+
+        async function processStep() {
+            const emailInput = document.getElementById('email');
+            const captchaInput = document.getElementById('captchaInput');
+            const newPasswordInput = document.getElementById('newPassword');
+            const actionBtn = document.getElementById('actionBtn');
+            const stepDesc = document.getElementById('step-desc');
+
+            // --- STEP 1: ตรวจเช็กอีเมลตรงกับใน Sheet หรือไม่ ---
+            if (currentStep === 1) {
+                const emailValue = emailInput.value.trim();
+                if (!emailValue) {
+                    alert('กรุณากรอกอีเมลก่อนดำเนินการครับ');
+                    return;
+                }
+
+                actionBtn.disabled = true;
+                actionBtn.innerText = 'Checking...';
+
+                try {
+                    const response = await fetch(webAppUrl, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            action: 'checkEmail',
+                            email: emailValue
+                        })
+                    });
+                    
+                    const result = await response.json();
+
+                    if (result.status === 'success') {
+                        targetRowIndex = result.rowIndex; // เก็บระบุตำแหน่งแถวที่จะอัปเดตลงสเปรดชีต
+
+                        // ดึงข้อมูลชื่อ Username (คอลัมน์ B) มาเปิดแสดงผลบนการ์ดเว็บ
+                        document.getElementById('usernameBox').style.display = 'block';
+                        document.getElementById('usernameBox').innerText = 'Username: ' + result.username;
+
+                        // ล็อกฟิลด์ Email และสุ่มรหัส Captcha ป้องกันบอทขึ้นมาแสดงผลทันที
+                        emailInput.disabled = true;
+                        generatedCaptcha = generateAntiBotCode();
+                        document.getElementById('captchaDisplay').innerText = generatedCaptcha;
+                        document.getElementById('captchaWrapper').classList.remove('hidden-section');
+                        
+                        stepDesc.innerText = 'พบบัญชีผู้ใช้ในระบบ! กรุณากรอกรหัส Captcha เพื่อยืนยันว่าคุณไม่ใช่บอท';
+                        actionBtn.innerText = 'Verify Bot';
+                        currentStep = 2;
+                    } else {
+                        // บล็อกระบบไม่ให้ทำต่อ หากตรวจสอบแล้วอีเมลไม่ตรงกับข้อมูลในคอลัมน์ D
+                        alert('❌ ' + result.message + ' (ระบบไม่อนุญาตให้แก้ไขข้อมูลใดๆ)');
+                    }
+                } catch (error) {
+                    console.error(error);
+                    alert('เกิดข้อผิดพลาดในการเชื่อมโยงข้อมูลหลัก');
+                } finally {
+                    actionBtn.disabled = false;
+                    if(currentStep === 1) actionBtn.innerText = 'Verify Email';
+                }
+            }
+            
+            // --- STEP 2: ตรวจสอบความถูกต้องของรหัส Captcha กันบอท ---
+            else if (currentStep === 2) {
+                const userCaptcha = captchaInput.value.trim();
+                if (userCaptcha === generatedCaptcha) {
+                    // หากกรอกตรงกัน ให้ผ่านและเปิดสิทธิ์ช่องตั้งค่ารหัสผ่านใหม่ทันที
+                    document.getElementById('captchaWrapper').classList.add('hidden-section');
+                    document.getElementById('newPassGroup').classList.remove('hidden-section');
+                    stepDesc.innerText = 'ตรวจสอบผ่านเรียบร้อย! โปรดระบุรหัสผ่านใหม่ที่คุณต้องการเปลี่ยนด้านล่าง';
+                    actionBtn.innerText = 'Save Password';
+                    currentStep = 3;
+                } else {
+                    alert('❌ รหัสป้องกันบอทไม่ถูกต้อง! กรุณาตรวจสอบและพิมพ์ใหม่อีกครั้ง');
+                    // สุ่ม Captcha ใหม่ทันทีเพื่อความปลอดภัยชั้นสูงเมื่อกรอกผิด
+                    generatedCaptcha = generateAntiBotCode();
+                    document.getElementById('captchaDisplay').innerText = generatedCaptcha;
+                    captchaInput.value = '';
+                }
+            }
+            
+            // --- STEP 3: บันทึกข้อมูลและอัปเดตรหัสผ่านใหม่ลงคอลัมน์ C ใน Google Sheets ---
+            else if (currentStep === 3) {
+                const newPassValue = newPasswordInput.value.trim();
+                if (!newPassValue) {
+                    alert('กรุณากรอกรหัสผ่านใหม่ก่อนกดบันทึกครับ');
+                    return;
+                }
+
+                actionBtn.disabled = true;
+                actionBtn.innerText = 'Saving...';
+
+                try {
+                    const response = await fetch(webAppUrl, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            action: 'updatePassword',
+                            rowIndex: targetRowIndex,
+                            newPassword: newPassValue
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.status === 'success') {
+                        alert('💾 แก้ไขและบันทึกรหัสผ่านใหม่เข้าฐานข้อมูลระบบ Google Sheets สำเร็จเรียบร้อยแล้วครับ!');
+                        window.location.href = 'login.html'; // ส่งกลับหน้า Log in หลัก
+                    } else {
+                        alert('เกิดข้อผิดพลาดจากฝั่งเซิร์ฟเวอร์: ' + result.message);
+                    }
+                } catch (error) {
+                    console.error(error);
+                    alert('ไม่สามารถอัปเดตข้อมูลรหัสผ่านลงสเปรดชีตได้ในขณะนี้');
+                } finally {
+                    actionBtn.disabled = false;
+                    if(currentStep === 3) actionBtn.innerText = 'Save Password';
+                }
+            }
+        }
+    </script>
+</body>
+</html>
