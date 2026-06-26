@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hermes Golf Club - แดชบอร์ดสรุปผล</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        /* --- Navbar Styles --- */
+        .navbar {
+            background-color: #0056b3;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 35px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 400;
+            transition: opacity 0.2s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            opacity: 0.8;
+            border-bottom: 2px solid white;
+            padding-bottom: 4px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 16px;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            background-color: #ddd;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #555;
+            font-size: 20px;
+        }
+
+        .btn-logout {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            margin-left: 5px;
+        }
+
+        .btn-logout:hover {
+            background-color: #bd2130;
+        }
+
+        /* --- Search Bar Container --- */
+        .search-card {
+            background: white;
+            border-radius: 50px;
+            padding: 10px 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 35px;
+            border: 1px solid #eef0f2;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .group-filter { flex: 1.2; }
+        .group-caddie { flex: 1.5; }
+        .group-date   { flex: 1.5; }
+
+        .input-group label {
+            font-size: 13px;
+            color: #4a4a4a;
+            font-weight: 500;
+            margin-bottom: 4px;
+            padding-left: 15px;
+            text-align: left;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px 20px;
+            border: 1px solid #b8c6d6;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+            background-color: white;
+            color: #333; /* เปลี่ยนเป็นสีเข้มเพื่อให้มองเห็นวันที่ที่เลือกได้ชัดเจน */
+        }
+
+        .input-group select {
+            color: #333;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: #0056b3;
+            box-shadow: 0 0 5px rgba(0,86,179,0.2);
+        }
+
+        .search-btn {
+            background: linear-gradient(to right, #4cd1e0, #0056b3);
+            color: white;
+            border: none;
+            padding: 11px 45px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: opacity 0.2s;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(0,86,179,0.2);
+        }
+
+        .search-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* --- Dashboard Grid & Charts Layout --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 992px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            border-left: 4px solid #0056b3;
+            padding-left: 10px;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 380px;
+            margin: auto;
+        }
+
+        #raw-data-source {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="#" class="logo">HERMES GOLF CLUB</a>
+        <ul class="nav-links">
+            <li><a href="#" class="active"><i class="fa-solid fa-chart-pie"></i> หน้าแรกแดชบอร์ด</a></li>
+            <li><a href="summary.html">สรุปประเมินแคดดี้</a></li>
+            <li><a href="#">สรุปประเมินสนาม</a></li>
+            <li><a href="datacaddy.html">ข้อมูลแคดดี้</a></li>
+        </ul>
+        <div class="user-profile">
+            <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+            <span id="username-display">กำลังโหลด...</span>
+            <button class="btn-logout" onclick="handleLogout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="search-card">
+            <div class="input-group group-filter">
+                <label for="filter-type">Frequencies</label>
+                <select id="filter-type" onchange="processDataAndRenderCharts()">
+                    <option value="all">ทั้งหมด</option>
+                    <option value="daily">รายวัน</option>
+                    <option value="monthly">รายเดือน</option>
+                    <option value="yearly">รายปี</option>
+                </select>
+            </div>
+            <div class="input-group group-caddie">
+                <label for="search-caddie">วันที่เริ่ม</label>
+                <input type="date" id="search-caddie">
+            </div>
+            <div class="input-group group-date">
+                <label for="search-date">ถึงวันที่</label>
+                <input type="date" id="search-date">
+            </div>
+            <button class="search-btn" onclick="processDataAndRenderCharts()">SEARCH</button>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="chart-card">
+                <div class="chart-title">ชาร์จวงกลมดึงข้อมูลจากหน้าสรุปตารางคะแนนแคดดี้</div>
+                <div class="chart-container">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title" id="line-chart-title">แนวโน้มคะแนนเฉลี่ยตามช่วงเวลา</div>
+                <div class="chart-container">
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <table id="raw-data-source">
+        <tbody id="data-table-body">
+            <tr><td>10 Star</td><td>001</td><td>ฐิติตรัตน์ สุรมณี</td><td>27/06/2569 10:09</td></tr>
+            <tr><td>10 Star</td><td>111</td><td>ชื่นจิต เย็นสบาย</td><td>27/06/2569 10:10</td></tr>
+            <tr><td>9 Star</td><td>121</td><td>สวย ใจดี</td><td>27/06/2569 11:10</td></tr>
+            <tr><td>9 Star</td><td>001</td><td>ฐิติตรัตน์ สุรมณี</td><td>27/06/2569 09:01</td></tr>
+            <tr><td>1 Star</td><td>121</td><td>สวย ใจดี</td><td>27/06/2569 09:01</td></tr>
+            <tr><td>1 Star</td><td>003</td><td>อย่ายุ่ง กับฉัน</td><td>27/06/2569 09:31</td></tr>
+            <tr><td>1 Star</td><td>003</td><td>อย่ายุ่ง กับฉัน</td><td>27/06/2569 12:01</td></tr>
+        </tbody>
+    </table>
+
+    <script>
+        let pieChartInstance = null;
+        let lineChartInstance = null;
+
+        document.addEventListener("DOMContentLoaded", function() {
+            loadUserRealName();
+            processDataAndRenderCharts();
+        });
+
+        // ฟังก์ชันช่วยแปลงวันที่จากระบบปีคริสต์ศักราช (HTML Input) เป็นสตริงเปรียบเทียบในระบบปีพุทธศักราช (Data Table)
+        function convertDateToBEString(dateStr) {
+            if(!dateStr) return "";
+            const parts = dateStr.split('-'); // YYYY-MM-DD
+            if(parts.length === 3) {
+                const yearBE = parseInt(parts[0]) + 543;
+                return `${parts[2]}/${parts[1]}/${yearBE}`;
+            }
+            return "";
+        }
+
+        function processDataAndRenderCharts() {
+            const filterType = document.getElementById("filter-type").value;
+            const startDateVal = document.getElementById("search-caddie").value;
+            const endDateVal = document.getElementById("search-date").value;
+            
+            const rows = document.querySelectorAll("#data-table-body tr");
+            
+            let totalEvaluations = 0;
+            let starCounts = {}; 
+            let timeScores = {}; 
+
+            // ตรวจสอบช่วงวันที่เลือกจาก Input
+            let startTimestamp = startDateVal ? new Date(startDateVal).setHours(0,0,0,0) : null;
+            let endTimestamp = endDateVal ? new Date(endDateVal).setHours(23,59,59,999) : null;
+            
+            rows.forEach(row => {
+                const starText = row.cells[0].textContent.trim(); 
+                const caddieNo = row.cells[1].textContent.trim(); 
+                const fullName = row.cells[2].textContent.trim(); 
+                const dateText = row.cells[3].textContent.trim(); // "DD/MM/YYYY HH:MM"
+
+                // ดึงเฉพาะส่วนวันที่เพื่อเช็คเงื่อนไขช่วงเวลา
+                const fullDateStr = dateText.split(' ')[0]; 
+                const dateParts = fullDateStr.split('/');
+                
+                let isInsideDateRange = true;
+                let rowYearCE = 2026;
+
+                if(dateParts.length === 3) {
+                    const d = parseInt(dateParts[0]);
+                    const m = parseInt(dateParts[1]) - 1;
+                    rowYearCE = parseInt(dateParts[2]) - 543; // แปลง พ.ศ. เป็น ค.ศ. สำหรับคลาส Date
+                    const rowDate = new Date(rowYearCE, m, d);
+                    
+                    if (startTimestamp && rowDate.getTime() < startTimestamp) isInsideDateRange = false;
+                    if (endTimestamp && rowDate.getTime() > endTimestamp) isInsideDateRange = false;
+                }
+
+                if (isInsideDateRange) {
+                    totalEvaluations++;
+                    
+                    // 1. จัดกลุ่มข้อมูลสำหรับ Pie Chart
+                    starCounts[starText] = (starCounts[starText] || 0) + 1;
+                    
+                    // 2. จัดกลุ่มข้อมูลแยกตามประเภท Frequency บน Line Chart
+                    const starValue = parseInt(starText);
+                    if (!isNaN(starValue)) {
+                        let timeLabel = "";
+
+                        if (filterType === "daily") {
+                            timeLabel = fullDateStr; // เช่น "27/06/2569"
+                        } else if (filterType === "monthly") {
+                            if(dateParts.length === 3) {
+                                timeLabel = dateParts[1] + '/' + dateParts[2]; // เช่น "06/2569"
+                            }
+                        } else if (filterType === "yearly") {
+                            if(dateParts.length === 3) {
+                                timeLabel = dateParts[2]; // ดึงเฉพาะปี เช่น "2569"
+                            }
+                        } else {
+                            timeLabel = fullDateStr;
+                        }
+
+                        if (!timeScores[timeLabel]) {
+                            timeScores[timeLabel] = { totalStars: 0, count: 0 };
+                        }
+                        timeScores[timeLabel].totalStars += starValue;
+                        timeScores[timeLabel].count += 1;
+                    }
+                }
+            });
+
+            // ข้อมูลสำหรับ Pie Chart
+            const pieLabels = Object.keys(starCounts);
+            const pieDataValues = pieLabels.map(label => {
+                return totalEvaluations > 0 ? ((starCounts[label] / totalEvaluations) * 100).toFixed(1) : 0;
+            });
+
+            // สร้างชุดข้อมูลแบบจำลองกรณีเลือกช่วงแบบว่างเปล่า หรือต้องการให้แสดงตามเงื่อนไขแกน X
+            let lineLabels = [];
+            let lineAverages = [];
+
+            if (filterType === "yearly") {
+                // แสดงข้อมูลสรุปปีย้อนหลัง 5 ปี - ปีปัจจุบัน (อิงตามปีปฏิทินไทยในตาราง 2569 ย้อนหลังไป 5 ปี คือ 2565 - 2569)
+                const currentYearBE = 2569; 
+                for (let i = currentYearBE - 4; i <= currentYearBE; i++) {
+                    const yearStr = i.toString();
+                    lineLabels.push(yearStr);
+                    if (timeScores[yearStr]) {
+                        const avg = (timeScores[yearStr].totalStars / timeScores[yearStr].count).toFixed(1);
+                        lineAverages.push(parseFloat(avg));
+                    } else {
+                        lineAverages.push(0); // หากไม่มีข้อมูลให้เป็น 0
+                    }
+                }
+            } else {
+                // เรียงลำดับเวลาปกติสำหรับรายวันและรายเดือน
+                const sortedTimeLabels = Object.keys(timeScores).sort((a, b) => {
+                    const cleanDate = (str) => {
+                        const parts = str.split('/');
+                        if(parts.length === 2) return new Date(parseInt(parts[1]) - 543, parts[0] - 1, 1);
+                        if(parts.length === 3) return new Date(parseInt(parts[2]) - 543, parts[1] - 1, parts[0]);
+                        return new Date();
+                    };
+                    return cleanDate(a) - cleanDate(b);
+                });
+
+                sortedTimeLabels.forEach(timeKey => {
+                    const avg = (timeScores[timeKey].totalStars / timeScores[timeKey].count).toFixed(1);
+                    lineLabels.push(timeKey);
+                    lineAverages.push(parseFloat(avg));
+                });
+            }
+
+            // เปลี่ยนชื่อหัวข้อตามเงื่อนไขที่เลือก
+            const chartTitleElement = document.getElementById("line-chart-title");
+            if (filterType === "daily") chartTitleElement.innerText = "กราฟเส้นข้อมูลเฉลี่ยคะแนนแคดดี้ (รายวัน)";
+            else if (filterType === "monthly") chartTitleElement.innerText = "กราฟเส้นข้อมูลเฉลี่ยคะแนนแคดดี้ (รายเดือน)";
+            else if (filterType === "yearly") chartTitleElement.innerText = "กราฟเส้นสรุปคะแนนเฉลี่ยแคดดี้ย้อนหลัง 5 ปี";
+            else chartTitleElement.innerText = "กราฟเส้นข้อมูลเฉลี่ยคะแนนแคดดี้ (แสดงรายวันรวม)";
+
+            renderPieChart(pieLabels, pieDataValues);
+            renderLineChart(lineLabels, lineAverages);
+        }
+
+        function renderPieChart(labels, dataValues) {
+            const ctx = document.getElementById('pieChart').getContext('2d');
+            if (pieChartInstance) { pieChartInstance.destroy(); } 
+
+            const colorPalette = ['#4285F4', '#FBBC05', '#EA4335', '#34A853', '#8E44AD', '#34495E'];
+
+            pieChartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataValues,
+                        backgroundColor: colorPalette.slice(0, labels.length),
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 15, font: { family: 'Prompt' } } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) { return ` ${context.label}: ${context.raw}%`; }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderLineChart(labels, dataValues) {
+            const ctx = document.getElementById('lineChart').getContext('2d');
+            if (lineChartInstance) { lineChartInstance.destroy(); }
+
+            lineChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'คะแนนเฉลี่ย',
+                        data: dataValues,
+                        fill: true,
+                        backgroundColor: 'rgba(0, 86, 179, 0.1)', 
+                        borderColor: '#0056b3', 
+                        borderWidth: 3,
+                        pointBackgroundColor: '#0056b3',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        tension: 0.3 
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10, 
+                            ticks: { font: { family: 'Prompt' } },
+                            title: { display: true, text: 'คะแนนเฉลี่ย (ดาว)', font: { family: 'Prompt' } }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Prompt', size: 11 } },
+                            title: { display: true, text: 'ช่วงเวลา', font: { family: 'Prompt' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }, 
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) { return ` คะแนนเฉลี่ย: ${context.raw} ดาว`; }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- ระบบดึงข้อมูลชื่อจาก Google Sheets ---
+        async function loadUserRealName() {
+            const loggedInUsername = localStorage.getItem("loggedInUser");
+            const displaySpan = document.getElementById("username-display");
+
+            if (!loggedInUsername) {
+                alert("กรุณาเข้าสู่ระบบก่อนใช้งานครับ");
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const sheetId = '1k28gfTujC6VlzwpiL4AEM1L9rCxyjyhGOXcPv6z8xxA';
+            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv`;
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Network error');
+                const csvData = await response.text();
+                const rows = csvData.split('\n');
+                let userRealName = "";
+
+                for (let i = 1; i < rows.length; i++) {
+                    const columns = rows[i].split(',');
+                    if (columns.length >= 2) {
+                        const sheetUser = columns[1].replace(/["'\r]/g, "").trim();
+                        const sheetName = columns[0].replace(/["'\r]/g, "").trim();
+                        if (sheetUser === loggedInUsername) {
+                            userRealName = sheetName;
+                            break;
+                        }
+                    }
+                }
+                displaySpan.innerText = userRealName ? userRealName : loggedInUsername;
+            } catch (error) {
+                console.error("ดึงชื่อผู้ใช้ล้มเหลว:", error);
+                displaySpan.innerText = loggedInUsername;
+            }
+        }
+
+        function handleLogout() {
+            if(confirm("คุณต้องการออกจากระบบใช่หรือไม่?")) {
+                localStorage.removeItem("loggedInUser");
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

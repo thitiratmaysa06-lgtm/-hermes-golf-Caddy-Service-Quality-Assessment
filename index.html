@@ -238,6 +238,10 @@
 
                 if (loginSuccess) {
                     alert('🔑 เข้าสู่ระบบสำเร็จ!');
+                    
+                    // --- จุดที่อัปเดตเพิ่มเติมเพื่อบันทึก Username ลงระบบเบราว์เซอร์ ---
+                    localStorage.setItem("loggedInUser", usernameInput);
+                    
                     window.location.href = 'summary.html'; 
                 } else {
                     alert('❌ Username หรือ Password ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง');

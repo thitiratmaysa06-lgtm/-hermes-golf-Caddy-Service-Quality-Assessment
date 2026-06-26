@@ -61,7 +61,7 @@
         .user-profile {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             font-size: 16px;
         }
 
@@ -75,6 +75,24 @@
             align-items: center;
             color: #555;
             font-size: 20px;
+        }
+
+        /* ปุ่ม Logout ดีไซน์ให้เข้ากับ Navbar */
+        .btn-logout {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            margin-left: 5px;
+        }
+
+        .btn-logout:hover {
+            background-color: #bd2130;
         }
 
         /* --- Main Content Container --- */
@@ -223,15 +241,16 @@
 <body>
 
     <nav class="navbar">
-        <a href="#" class="logo">HERMES GOLF CLUB</a>
+        <a href="summary.html" class="logo">HERMES GOLF CLUB</a>
         <ul class="nav-links">
-            <li><a href="#" class="active">สรุปประเมินแคดดี้</a></li>
+            <li><a href="summary.html" class="active">สรุปประเมินแคดดี้</a></li>
             <li><a href="#">สรุปประเมินสนาม</a></li>
-            <li><a href="#">ข้อมูลแคดดี้</a></li>
+            <li><a href="datacaddy.html">ข้อมูลแคดดี้</a></li>
         </ul>
         <div class="user-profile">
-            <span id="username-display">ชื่อผู้ใช้งาน</span>
             <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+            <span id="username-display">กำลังโหลด...</span>
+            <button class="btn-logout" onclick="handleLogout()">Logout</button>
         </div>
     </nav>
 
@@ -323,46 +342,86 @@
     </div>
 
     <script>
-        // โค้ดส่วนดึงข้อมูลเมื่อโหลดหน้าจอ
         document.addEventListener("DOMContentLoaded", function() {
-            // ดึงชื่อผู้ใช้จาก localStorage (กรณีส่งมาจากหน้า Login)
-            const username = localStorage.getItem("username");
-            if(username) {
-                document.getElementById("username-display").innerText = username;
-            }
+            // เรียกฟังก์ชันตรวจสอบสิทธิ์และดึงชื่อจริงจากระบบ
+            loadUserRealName();
 
-            // เรียกฟังก์ชันดึงข้อมูลจากหน้า about.html
+            // เรียกฟังก์ชันดึงข้อมูลตารางแบบประเมินเดิม
             fetchCaddieData();
         });
 
-        // ฟังก์ชันดึงข้อมูลแบบ異步 (Async/Fetch) จาก 127.0.0.1:5501/about.html
+        // ฟังก์ชันดึงชื่อจริงจากคอลัมน์ A ใน Google Sheets อิงจากรหัส Username ที่ Login เข้ามา
+        async function loadUserRealName() {
+            // ดึงข้อมูลรหัสผู้ใช้ที่ล็อกอินค้างไว้จากหน่วยความจำ
+            const loggedInUsername = localStorage.getItem("loggedInUser");
+            const displaySpan = document.getElementById("username-display");
+
+            // ความปลอดภัยพื้นฐาน: หากไม่ได้ลงชื่อเข้าใช้งาน ให้เด้งกลับหน้า Login หลักทันที
+            if (!loggedInUsername) {
+                alert("กรุณาเข้าสู่ระบบก่อนใช้งานครับ");
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const sheetId = '1k28gfTujC6VlzwpiL4AEM1L9rCxyjyhGOXcPv6z8xxA';
+            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv`;
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Network error');
+                const csvData = await response.text();
+                
+                const rows = csvData.split('\n');
+                let userRealName = "";
+
+                for (let i = 1; i < rows.length; i++) {
+                    const columns = rows[i].split(',');
+                    if (columns.length >= 2) {
+                        const sheetUser = columns[1].replace(/["'\r]/g, "").trim(); // คอลัมน์ B (Username)
+                        const sheetName = columns[0].replace(/["'\r]/g, "").trim(); // คอลัมน์ A (ชื่อจริงที่จะแสดง)
+
+                        if (sheetUser === loggedInUsername) {
+                            userRealName = sheetName;
+                            break;
+                        }
+                    }
+                }
+
+                // แสดงผลชื่อจริงที่เจอในระบบ หากไม่เจอจะใช้รหัส Username แก้ขัดแทน
+                displaySpan.innerText = userRealName ? userRealName : loggedInUsername;
+
+            } catch (error) {
+                console.error("ดึงชื่อผู้ใช้ล้มเหลว:", error);
+                displaySpan.innerText = loggedInUsername; // แผนสำรองกรณีเน็ตหลุด
+            }
+        }
+
+        // ฟังก์ชันระบบเมื่อกดปุ่ม Logout
+        function handleLogout() {
+            if(confirm("คุณต้องการออกจากระบบใช่หรือไม่?")) {
+                localStorage.removeItem("loggedInUser"); // เคลียร์เซสชันล็อกอินเก่าออก
+                window.location.href = 'index.html'; // เด้งกลับหน้า Login หลักสากล
+            }
+        }
+
+        // ฟังก์ชันดึงข้อมูลแบบประเมินเดิมของคุณ
         async function fetchCaddieData() {
             const url = 'http://127.0.0.1:5501/about.html'; 
-            
             try {
                 const response = await fetch(url);
                 if (!response.ok) {
                     throw new Error('Network response was not ok ' + response.statusText);
                 }
-                
-                // หมายเหตุ: หากหน้า about.html ส่งกลับมาเป็น JSON ให้ใช้ response.json()
-                // แต่ถ้าเป็นไฟล์ HTML หน้าเพจธรรมดา ต้องใช้เป็น Text และประมวลผลต่อตามโครงสร้าง
                 const data = await response.json(); 
-                
-                // นำข้อมูลไปอัปเดตในตาราง
                 updateTable(data);
-                
             } catch (error) {
                 console.error('เกิดข้อผิดพลาดในการดึงข้อมูลจากหน้าประเมิน:', error);
-                // หากดึงข้อมูลล้มเหลว จะยังคงแสดงข้อมูลจำลองในตารางตามที่ใส่ไว้ใน HTML ด้านบน
             }
         }
 
-        // ฟังก์ชันสำหรับอัปเดตข้อมูลลงในตาราง HTML
         function updateTable(items) {
             const tableBody = document.getElementById("data-table-body");
-            tableBody.innerHTML = ""; // ล้างข้อมูลเก่าออกก่อน
-
+            tableBody.innerHTML = ""; 
             items.forEach(item => {
                 const row = `
                     <tr>
@@ -376,7 +435,6 @@
             });
         }
 
-        // ฟังก์ชันระบบ Search กรองข้อมูลพื้นฐานบนหน้าจอ
         function filterData() {
             const starFilter = document.getElementById("search-star").value.toLowerCase();
             const caddieFilter = document.getElementById("search-caddie").value.toLowerCase();
