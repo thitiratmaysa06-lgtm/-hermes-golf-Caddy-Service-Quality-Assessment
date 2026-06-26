@@ -66,8 +66,9 @@
 <body>
 
     <nav class="navbar">
-        <a href="summary.html" class="logo">HERMES GOLF CLUB</a>
+        <a href="dashboard.html" class="logo">HERMES GOLF CLUB</a>
         <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fa-solid fa-chart-pie"></i> หน้าแรกแดชบอร์ด</a></li>
             <li><a href="summary.html">สรุปประเมินแคดดี้</a></li>
             <li><a href="summary-course.html">สรุปประเมินสนาม</a></li>
             <li><a href="datacaddy.html" class="active">ข้อมูลแคดดี้</a></li>
@@ -143,7 +144,7 @@
                 if (!response.ok) throw new Error('Network error');
                 const csvData = await response.text();
                 
-                const rows = csvData.split('\n');
+                const rows = csvData.split(/\r?\n/);
                 let userRealName = "";
 
                 for (let i = 1; i < rows.length; i++) {

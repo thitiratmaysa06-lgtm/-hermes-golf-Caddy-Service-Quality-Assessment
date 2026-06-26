@@ -77,7 +77,6 @@
             font-size: 20px;
         }
 
-        /* ปุ่ม Logout ดีไซน์ให้เข้ากับ Navbar */
         .btn-logout {
             background-color: #dc3545;
             color: white;
@@ -241,8 +240,9 @@
 <body>
 
     <nav class="navbar">
-        <a href="summary.html" class="logo">HERMES GOLF CLUB</a>
+        <a href="dashboard.html" class="logo">HERMES GOLF CLUB</a>
         <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fa-solid fa-chart-pie"></i> หน้าแรกแดชบอร์ด</a></li>
             <li><a href="summary.html" class="active">สรุปประเมินแคดดี้</a></li>
             <li><a href="#">สรุปประเมินสนาม</a></li>
             <li><a href="datacaddy.html">ข้อมูลแคดดี้</a></li>
@@ -343,20 +343,14 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", function() {
-            // เรียกฟังก์ชันตรวจสอบสิทธิ์และดึงชื่อจริงจากระบบ
             loadUserRealName();
-
-            // เรียกฟังก์ชันดึงข้อมูลตารางแบบประเมินเดิม
             fetchCaddieData();
         });
 
-        // ฟังก์ชันดึงชื่อจริงจากคอลัมน์ A ใน Google Sheets อิงจากรหัส Username ที่ Login เข้ามา
         async function loadUserRealName() {
-            // ดึงข้อมูลรหัสผู้ใช้ที่ล็อกอินค้างไว้จากหน่วยความจำ
             const loggedInUsername = localStorage.getItem("loggedInUser");
             const displaySpan = document.getElementById("username-display");
 
-            // ความปลอดภัยพื้นฐาน: หากไม่ได้ลงชื่อเข้าใช้งาน ให้เด้งกลับหน้า Login หลักทันที
             if (!loggedInUsername) {
                 alert("กรุณาเข้าสู่ระบบก่อนใช้งานครับ");
                 window.location.href = 'index.html';
@@ -371,14 +365,14 @@
                 if (!response.ok) throw new Error('Network error');
                 const csvData = await response.text();
                 
-                const rows = csvData.split('\n');
+                const rows = csvData.split(/\r?\n/);
                 let userRealName = "";
 
                 for (let i = 1; i < rows.length; i++) {
                     const columns = rows[i].split(',');
                     if (columns.length >= 2) {
-                        const sheetUser = columns[1].replace(/["'\r]/g, "").trim(); // คอลัมน์ B (Username)
-                        const sheetName = columns[0].replace(/["'\r]/g, "").trim(); // คอลัมน์ A (ชื่อจริงที่จะแสดง)
+                        const sheetUser = columns[1].replace(/["'\r]/g, "").trim(); 
+                        const sheetName = columns[0].replace(/["'\r]/g, "").trim(); 
 
                         if (sheetUser === loggedInUsername) {
                             userRealName = sheetName;
@@ -386,25 +380,21 @@
                         }
                     }
                 }
-
-                // แสดงผลชื่อจริงที่เจอในระบบ หากไม่เจอจะใช้รหัส Username แก้ขัดแทน
                 displaySpan.innerText = userRealName ? userRealName : loggedInUsername;
 
             } catch (error) {
                 console.error("ดึงชื่อผู้ใช้ล้มเหลว:", error);
-                displaySpan.innerText = loggedInUsername; // แผนสำรองกรณีเน็ตหลุด
+                displaySpan.innerText = loggedInUsername; 
             }
         }
 
-        // ฟังก์ชันระบบเมื่อกดปุ่ม Logout
         function handleLogout() {
             if(confirm("คุณต้องการออกจากระบบใช่หรือไม่?")) {
-                localStorage.removeItem("loggedInUser"); // เคลียร์เซสชันล็อกอินเก่าออก
-                window.location.href = 'index.html'; // เด้งกลับหน้า Login หลักสากล
+                localStorage.removeItem("loggedInUser"); 
+                window.location.href = 'index.html'; 
             }
         }
 
-        // ฟังก์ชันดึงข้อมูลแบบประเมินเดิมของคุณ
         async function fetchCaddieData() {
             const url = 'http://127.0.0.1:5501/about.html'; 
             try {

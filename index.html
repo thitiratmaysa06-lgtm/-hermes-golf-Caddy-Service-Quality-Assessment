@@ -15,7 +15,7 @@
         }
 
         body {
-            background-image: url('img/พื้นหลังโลโก้.png');
+            background-image: url('img/bg-logo.png');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -218,14 +218,12 @@
                 }
                 const data = await response.text();
                 
-                const rows = data.split('\n');
+                const rows = data.split(/\r?\n/);
                 let loginSuccess = false;
 
                 for (let i = 0; i < rows.length; i++) {
                     const columns = rows[i].split(',');
                     if (columns.length >= 3) {
-                        // columns[1] ดึงค่าคอลัมน์ B (Username)
-                        // columns[2] ดึงค่าคอลัมน์ C (Password)
                         const sheetUser = columns[1].replace(/["'\r]/g, "").trim();
                         const sheetPass = columns[2].replace(/["'\r]/g, "").trim();
 
@@ -238,21 +236,22 @@
 
                 if (loginSuccess) {
                     alert('🔑 เข้าสู่ระบบสำเร็จ!');
-                    
-                    // --- จุดที่อัปเดตเพิ่มเติมเพื่อบันทึก Username ลงระบบเบราว์เซอร์ ---
                     localStorage.setItem("loggedInUser", usernameInput);
                     
-                    window.location.href = 'summary.html'; 
+                    // ✨ แก้ไขจุดนี้: เปลี่ยนจาก summary.html เป็น dashboard.html
+                    window.location.href = 'dashboard.html'; 
                 } else {
                     alert('❌ Username หรือ Password ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง');
-                    submitBtn.style.opacity = "1";
-                    submitBtn.disabled = false;
-                    loadingMsg.style.display = "none";
+                    resetFormState();
                 }
 
             } catch (error) {
                 console.error(error);
                 alert('เกิดข้อผิดพลาด: โปรดตรวจสอบว่า Google Sheets ของคุณได้ตั้งค่า "แชร์ให้ทุกคนที่มีลิงก์มีสิทธิ์อ่าน" แล้วหรือไม่');
+                resetFormState();
+            }
+
+            function resetFormState() {
                 submitBtn.style.opacity = "1";
                 submitBtn.disabled = false;
                 loadingMsg.style.display = "none";
